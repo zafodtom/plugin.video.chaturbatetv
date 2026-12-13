@@ -65,7 +65,7 @@ _GENDER_CODE = {
     Gender.FEMALE: "f",
     Gender.MALE: "m",
     Gender.COUPLE: "c",
-    Gender.TRANS: "s",
+    Gender.TRANS: "t",
 }
 
 

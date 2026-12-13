@@ -142,7 +142,11 @@ def _native_fetch(url, headers, timeout):
 def try_fetch(url: str, headers: dict[str, str], timeout: float):
     if not _allowed(url):
         return None
-    mode = str(_config().get("mode", "disabled")).lower()
+    # A clean Kodi ZIP already contains its ARM64 vendor libraries; enable
+    # local transport automatically unless the user opted out explicitly.
+    bundled = Path(__file__).with_name("cbtv_vendor") / "curl_cffi"
+    default_mode = "local" if bundled.is_dir() else "disabled"
+    mode = str(_config().get("mode", default_mode)).lower()
     if mode in ("local", "auto", "direct"):
         return _native_fetch(url, headers, timeout)
     return None

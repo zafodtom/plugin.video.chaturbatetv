@@ -1,3 +1,5 @@
+> **Local MMCDN playback fix (Raspberry Pi / LibreELEC).** This fork contains an opt-in isolated `curl_cffi` HLS transport for MMCDN HTTP 403 responses and a Trans filter fix. Tested as drop-in v4 on Raspberry Pi 4 / LibreELEC 12.2.1; the source-integrated build `0.7.67.1` is pending device validation. Installation requires ARM64 vendor wheel setup; see [Local Transport installation and notes](docs/LOCAL_TRANSPORT.md). To return to upstream behavior, disable the transport or reinstall the [original add-on](https://github.com/Despernal/plugin.video.chaturbatetv).
+
 <div align="center">
 
 ![Chaturbate TV](fanart.jpg)

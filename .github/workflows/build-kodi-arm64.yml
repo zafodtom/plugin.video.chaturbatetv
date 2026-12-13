@@ -1,0 +1,52 @@
+name: Build Kodi ARM64 ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "addon.xml"
+      - "resources/lib/**"
+      - "tools/build_kodi_zip.py"
+      - ".github/workflows/build-kodi-arm64.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build self-contained Linux ARM64 ZIP
+        run: python tools/build_kodi_zip.py
+      - name: Check ZIP layout, native extensions and pinned dependencies
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from xml.etree import ElementTree
+          files = list(Path("dist").glob("plugin.video.chaturbatetv-*-libreelec-arm64.zip"))
+          assert len(files) == 1, files
+          with ZipFile(files[0]) as z:
+              members = z.namelist()
+              assert z.testzip() is None
+              assert all(x.startswith("plugin.video.chaturbatetv/") for x in members)
+              meta = ElementTree.fromstring(z.read("plugin.video.chaturbatetv/addon.xml"))
+              assert meta.get("id") == "plugin.video.chaturbatetv"
+              assert any(x.endswith("curl_cffi/_wrapper.abi3.so") for x in members)
+              assert any("/cffi/" in x for x in members)
+              assert any("/certifi/" in x for x in members)
+              print("Kodi package validated:", files[0], files[0].stat().st_size)
+          PY
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaturbatetv-kodi-libreelec-arm64
+          path: dist/plugin.video.chaturbatetv-*-libreelec-arm64.zip
+          retention-days: 30

@@ -39,7 +39,15 @@ After introducing the isolated local worker process, playback in Kodi was succes
 
 ## Install / upgrade on Raspberry Pi 4 (LibreELEC)
 
-**Status:** Source-integrated fork version `0.7.67.1`, based on upstream 0.7.67. The earlier drop-in patch v4 was tested on Kodi 0.7.65; this source-integrated build must still be verified on Anubis.
+### Recommended: standalone Kodi ZIP
+
+Download **`plugin.video.chaturbatetv-0.7.67.1-libreelec-arm64.zip`** from [GitHub Releases](https://github.com/zafodtom/plugin.video.chaturbatetv/releases/tag/v0.7.67.1). In Kodi select **Add-ons → Install from ZIP file**. All native dependencies are included, and the alternative CDN transport activates automatically on a clean installation.
+
+GitHub's automatic **Source code (zip)** archive is *not* an installable self-contained ARM64 add-on. Keep a backup of your favorites and settings before uninstalling an existing add-on.
+
+### Developer/source installation
+
+**Status:** Fork version `0.7.67.1`, based on upstream 0.7.67. The standalone ZIP was tested by clean installation through Kodi on Raspberry Pi 4 / LibreELEC 12.2.1, with successful playback and user-data restoration. For this platform, the recommended download is the [GitHub Release ZIP](https://github.com/zafodtom/plugin.video.chaturbatetv/releases/tag/v0.7.67.1) which already bundles ARM64 dependencies.
 
 1. Back up the entire `/storage/.kodi/addons/plugin.video.chaturbatetv` directory and the addon-data directory.
 2. Install this branch as the Kodi add-on (same add-on ID; it replaces the upstream installation). **Do not remove the existing addon-data directory.**

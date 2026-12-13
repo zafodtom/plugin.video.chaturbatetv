@@ -721,8 +721,15 @@ def _fetch(url: str, headers: dict[str, str],
             _log(f"_fetch: REJECTED untrusted URL safe={_redact_url(cur)!r}")
             raise ValueError(
                 f"untrusted URL host: {urlparse(cur).hostname!r}")
-        raw, ct, ce, status, reason, location = _fetch_pooled(
-            cur, headers, timeout)
+        # Optional local browser-fingerprint transport for MMCDN, preserving
+        # the original pooled HTTP client for other trusted hosts.
+        from resources.lib.cdn_transport import try_fetch as _cdn_try_fetch
+        via_browser = _cdn_try_fetch(cur, headers, timeout)
+        if via_browser is not None:
+            raw, ct, ce, status, reason, location = via_browser
+        else:
+            raw, ct, ce, status, reason, location = _fetch_pooled(
+                cur, headers, timeout)
         if status in (301, 302, 303, 307, 308) and location:
             cur = urljoin(cur, location)
             continue

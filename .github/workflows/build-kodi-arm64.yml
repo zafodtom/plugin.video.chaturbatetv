@@ -11,7 +11,7 @@ on:
       - ".github/workflows/build-kodi-arm64.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -50,3 +50,33 @@ jobs:
           name: chaturbatetv-kodi-libreelec-arm64
           path: dist/plugin.video.chaturbatetv-*-libreelec-arm64.zip
           retention-days: 30
+      - name: Publish verified Kodi ZIP as GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(python -c 'import xml.etree.ElementTree as ET; print(ET.parse("addon.xml").getroot().get("version"))')"
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; not overwriting an existing published artifact."
+            exit 0
+          fi
+          cat > /tmp/RELEASE_NOTES.md <<'NOTES'
+          ## Chaturbate TV – Local CDN playback fix
+
+          Standalone Kodi add-on installer for Raspberry Pi 4 / LibreELEC ARM64, based on upstream Chaturbate TV 0.7.67.
+
+          - Fixes MMCDN HLS HTTP 403 playback by routing CDN requests through isolated `curl_cffi` transport.
+          - Includes Linux ARM64 / Python 3.11 native libraries in the installation ZIP.
+          - Starts the local worker automatically, without SSH, NAS or Docker.
+          - Fixes the Trans category filter.
+          - Tested: fresh installation through Kodi ZIP, playback, and restoration of user settings on Raspberry Pi 4 / LibreELEC 12.2.1.
+
+          **Install:** Download the attached `plugin.video.chaturbatetv-0.7.67.1-libreelec-arm64.zip` asset below, then in Kodi choose Add-ons → Install from ZIP file. Do not select GitHub's automatic "Source code (zip)" archive: it does not contain ARM64 libraries.
+
+          This is an ARM64-specific fork build, not an upstream release. See [installation and technical notes](https://github.com/zafodtom/plugin.video.chaturbatetv/blob/main/docs/LOCAL_TRANSPORT.md). The original project is [Despernal/plugin.video.chaturbatetv](https://github.com/Despernal/plugin.video.chaturbatetv).
+          NOTES
+          gh release create "$TAG" dist/plugin.video.chaturbatetv-*-libreelec-arm64.zip \
+            --target "$GITHUB_SHA" --title "Chaturbate TV $VERSION – LibreELEC ARM64" \
+            --notes-file /tmp/RELEASE_NOTES.md
